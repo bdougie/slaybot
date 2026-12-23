@@ -2,6 +2,8 @@
 
 A quiet alert ticker for coding streams. Each alert crosses the screen once, right to left, then disappears. No sounds, looping messages or pop-ups. The wide strip sits below the editor. On vertical streams, the alert temporarily replaces the bdougie.live wordmark between camera and desktop.
 
+![A sample GitHub star scrolls across the bottom of the main OBS canvas and the middle of the vertical preview, then the bdougie.live wordmark returns.](docs/slaybot-obs.gif)
+
 This is a fresh take on [Slaybot](https://github.com/open-sauced/slaybot) and [Beybot](https://github.com/bdougie/beybot).
 
 ## Try it
