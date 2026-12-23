@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Slaybot · Ticker preview</title>
+  <link rel="stylesheet" href="ticker.css">
+  <script defer src="ticker.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body class="preview">
+  <main>
+    <header>
+      <svg width="50" height="50" viewBox="0 0 50 50" fill="none" aria-hidden="true">
+        <rect x="5" y="7" width="42" height="35" rx="9" fill="#242033"/>
+        <rect x="2" y="4" width="42" height="35" rx="9" fill="#c8bbff" stroke="#242033" stroke-width="2.4"/>
+        <rect x="7" y="9" width="32" height="22" rx="5" fill="#242033"/>
+        <path d="M15 16v3m16-3v3m-12 3q4 5 8 0" stroke="#c3fc96" stroke-linecap="round" stroke-width="2.4"/>
+        <circle cx="35" cy="35" r="2" fill="#fa795d" stroke="#242033"/>
+      </svg>
+      <h1>slaybot</h1>
+      <span>Local preview</span>
+    </header>
+    <section>
+      <h2>Horizontal <small>Bottom edge · 1440 × 64</small></h2>
+      <div class="desk">
+        <div class="snippet" aria-hidden="true">
+          <div><i>24</i><em>const</em> scene = <b>await</b> obs.call(<s>'GetCurrentProgramScene'</s>)</div>
+          <div><i>25</i><em>return</em> scene.currentProgramSceneName</div>
+          <div><i>26</i>}</div>
+        </div>
+        <div class="ticker" role="status"></div>
+      </div>
+    </section>
+    <section>
+      <h2>Vertical <small>Center divider · 1080 × 108</small></h2>
+      <div class="portrait">
+        <div class="brand" aria-hidden="true">bdougie<span>.live</span></div>
+        <div class="ticker phone" role="status"></div>
+      </div>
+    </section>
+    <footer>
+      <div class="controls">
+        <label for="sample">Sample</label>
+        <select id="sample">
+          <option value="star">GitHub star</option>
+          <option value="merge">Merged PR</option>
+          <option value="follow">Follow</option>
+          <option value="sub">Subscription</option>
+          <option value="raid">Raid</option>
+        </select>
+        <button type="button" id="play">Play alert</button>
+      </div>
+      <p>Only plays on this page. Your OBS sources stay quiet.</p>
+    </footer>
+  </main>
+</body>
+</html>
