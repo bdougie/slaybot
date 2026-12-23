@@ -1,8 +1,16 @@
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { formatAlert } from './alerts.js';
 import { connectTwitch } from './twitch.js';
+
+// OBS adds its Custom CSS as an inline style element. Allow only the exact
+// transparent fallback used by the browser sources, never inline scripts.
+const obsStyle = 'html,body { background: transparent; margin: 0; overflow: hidden; } body:not(.overlay) { display: none !important; }';
+const styleHash = createHash('sha256').update(obsStyle).digest('base64');
+const policy = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'";
+const overlayPolicy = policy + "; style-src 'self' 'sha256-" + styleHash + "'";
 
 const files = new Map(['index.html', 'overlay.html', 'ticker.css', 'ticker.js', 'preview.js'].map(name => {
   const type = { html: 'text/html', css: 'text/css', js: 'text/javascript' }[name.split('.').pop()];
@@ -21,9 +29,9 @@ export function createSlaybot(port = 4488) {
   async function handler(req, res) {
     const end = status => res.writeHead(status).end();
     res.setHeader('Cache-Control', 'no-store');
-    res.setHeader('Content-Security-Policy', "default-src 'self'; frame-ancestors 'none'; base-uri 'none'");
-    if (req.headers.host !== '127.0.0.1:' + port) return end(403);
     const path = req.url.split('?')[0];
+    res.setHeader('Content-Security-Policy', path === '/overlay.html' ? overlayPolicy : policy);
+    if (req.headers.host !== '127.0.0.1:' + port) return end(403);
     if (req.method === 'POST' && path === '/alerts') {
       // Loopback integrations only. Reject requests from web pages.
       if (req.headers.origin || req.headers['sec-fetch-site']) return end(403);

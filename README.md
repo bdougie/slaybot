@@ -12,13 +12,19 @@ For live alerts, run `npm start` with Node.js 22 or newer. There are no dependen
 
 ## Add the OBS browser sources
 
-Use the URLs below with **Local file** unchecked. Set the browser source dimensions directly. Clear any custom background CSS. The page is transparent at rest. Reuse the same source in each scene and adjust its position per scene.
+Use the URLs below with **Local file** unchecked. Set the browser source dimensions directly. Clear the default **Custom CSS** or use the optional rule below. The page is transparent at rest. Reuse the same source in each scene and adjust its position per scene.
 
 | Layout | URL | Width × height | Top-left on canvas |
 | --- | --- | --- | --- |
 | Wide, 1920 × 1080 | `http://127.0.0.1:4488/overlay.html?layout=wide` | 1440 × 64 | 48, 988 |
 | Vertical Focus or Blur, 1080 × 1920 | `http://127.0.0.1:4488/overlay.html?layout=phone` | 1080 × 108 | 0, 706 |
 | Vertical Full Display, 1080 × 1920 | Same phone source | 1080 × 108 | 0, 942 |
+
+To hide browser error pages when the local server is unavailable, paste this exact line into **Custom CSS**. The overlay permits this specific inline style. Keep the spaces as shown.
+
+```css
+html,body { background: transparent; margin: 0; overflow: hidden; } body:not(.overlay) { display: none !important; }
+```
 
 These positions fit the bdougie.live frames. The wide strip ends before the bottom-right camera. The phone strip covers the original divider during alerts and restores it afterward. Leave it out of camera-only scenes if you want an uninterrupted shot. Set the divider background in [public/ticker.css](public/ticker.css) to match your frame. The idle wordmark belongs to the scene. The ticker adds no second logo.
 

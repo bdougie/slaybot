@@ -48,7 +48,8 @@ function harness() {
       headers: { host: '127.0.0.1:4488', 'content-type': 'application/json', ...headers }
     });
     const res = Object.assign(new EventEmitter(), {
-      body: '', setHeader() {}, writeHead(status) { this.status = status; return this; },
+      body: '', headers: {}, setHeader(key, value) { this.headers[key] = value; },
+      writeHead(status) { this.status = status; return this; },
       write(value) { this.body += value; }, end(value = '') { this.write(value); }
     });
     await handler(req, res);
@@ -82,6 +83,18 @@ test('serve only overlay and preview assets, reject outside senders', async () =
   assert.equal((await send('/alerts', star, { 'content-type': 'text/plain' })).status, 415);
   assert.equal((await send('/alerts', {})).status, 400);
   assert.equal((await send('/alerts', { junk: 'x'.repeat(3000) })).status, 413);
+});
+
+test('only OBS overlays accept the exact divider fallback style', async () => {
+  const send = harness();
+  const expected = "'sha256-ovO/3Pm7ybmRw/L33TI8hcUAz87g7RmWcVJ1TksguSk='";
+  for (const layout of ['phone', 'wide']) {
+    const { headers } = await send('/overlay.html?layout=' + layout);
+    const policy = headers['Content-Security-Policy'];
+    assert.ok(policy.includes("style-src 'self' " + expected));
+    assert.doesNotMatch(policy, /unsafe-inline/);
+  }
+  assert.ok(!(await send('/')).headers['Content-Security-Policy'].includes(expected));
 });
 
 function overlay(width, height) {
