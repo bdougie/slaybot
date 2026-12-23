@@ -49,7 +49,7 @@ function harness() {
     });
     const res = Object.assign(new EventEmitter(), {
       body: '', headers: {}, setHeader(key, value) { this.headers[key] = value; },
-      writeHead(status) { this.status = status; return this; },
+      writeHead(status, headers) { Object.assign(this.headers, headers); this.status = status; return this; },
       write(value) { this.body += value; }, end(value = '') { this.write(value); }
     });
     await handler(req, res);
@@ -97,7 +97,8 @@ test('only OBS overlays accept the exact divider fallback style', async () => {
   assert.ok(!(await send('/')).headers['Content-Security-Policy'].includes(expected));
 });
 
-function overlay(width, height) {
+function overlay(width, height, search = '') {
+  const played = [];
   const classes = new Set();
   const animations = [];
   class Element {
@@ -120,11 +121,16 @@ function overlay(width, height) {
   let stream;
   const root = new Element();
   runInNewContext(readFileSync(new URL('../public/ticker.js', import.meta.url), 'utf8'), {
-    URLSearchParams, location: { protocol: 'http:', search: '' }, innerWidth: width, innerHeight: height,
+    URLSearchParams, location: { protocol: 'http:', search }, innerWidth: width, innerHeight: height,
+    Audio: class {
+      constructor(path) { this.path = path; }
+      pause() {}
+      async play() { played.push(this.path); }
+    },
     EventSource: class { constructor() { stream = this; } },
     document: { querySelector: () => root, createElement: () => new Element(), createElementNS: () => new Element() }
   });
-  return { classes, animations, show: user => stream.onmessage({ data: JSON.stringify(formatAlert({ ...star, user })) }) };
+  return { classes, animations, played, trigger: data => stream.onmessage({ data: JSON.stringify(formatAlert(data)) }), show: user => stream.onmessage({ data: JSON.stringify(formatAlert({ ...star, user })) }) };
 }
 
 for (const [width, height, phone] of [[1440, 64, false], [1080, 108, true]]) {
@@ -148,3 +154,44 @@ for (const [width, height, phone] of [[1440, 64, false], [1080, 108, true]]) {
     assert.equal(classes.has('active'), false);
   });
 }
+
+test('chat uses the broadcaster identity and accepts only known commands and logins', () => {
+  assert.deepEqual(subscriptions({ scopes: ['user:read:chat'], user_id: '1' }).at(-1),
+    ['channel.chat.message', '1', { broadcaster_user_id: '1', user_id: '1' }]);
+  const chat = (text, id = '2') => fromTwitch({
+    subscription: { type: 'channel.chat.message' },
+    event: { message: { text }, chatter_user_login: 'guest', broadcaster_user_id: '1', chatter_user_id: id }
+  });
+  assert.deepEqual(chat('!yo'), { type: 'yo', user: 'guest' });
+  assert.deepEqual(chat('!WELCOME @Octocat'), { type: 'welcome', user: 'Octocat' });
+  assert.deepEqual(chat('!flex cat'), { type: 'flex', user: 'cat' });
+  assert.equal(chat('!pizza cat', '1').type, 'pizza');
+  for (const text of ['!pizza', '!pizza cat', '!flex <tag>', '!welcome one two', '!other', 'hi']) {
+    assert.equal(chat(text), null);
+  }
+});
+
+test('each clip is served with its media type and plays once across two canvases', async () => {
+  const send = harness();
+  for (const [type, name] of Object.entries({ yo: 'horn.wav', pizza: 'Magic_Chime.mp3', welcome: 'Magic_Chime.mp3', flex: 'flex.mp3' })) {
+    const wide = overlay(1440, 64, '?layout=wide&sound=1');
+    const phone = overlay(1080, 108, '?layout=phone&sound=1');
+    const silent = overlay(1440, 64, '?layout=wide');
+    for (const client of [wide, phone, silent]) client.trigger({ type, user: 'guest' });
+    assert.deepEqual([...wide.played, ...phone.played, ...silent.played], ['sounds/' + name]);
+    const file = await send('/sounds/' + name);
+    assert.equal(file.status, 200);
+    assert.equal(file.headers['Content-Type'], type === 'yo' ? 'audio/wav' : 'audio/mpeg');
+  }
+  assert.equal((await send('/sounds/../server.js')).status, 404);
+});
+
+test('sound waits until its own animation starts', async () => {
+  const wide = overlay(1440, 64, '?layout=wide&sound=1');
+  wide.trigger(star);
+  wide.trigger({ type: 'yo', user: 'guest' });
+  assert.deepEqual(wide.played, []);
+  wide.animations[0].finish();
+  await new Promise(setImmediate);
+  assert.deepEqual(wide.played, ['sounds/horn.wav']);
+});

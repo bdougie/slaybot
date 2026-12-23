@@ -10,6 +10,9 @@ export function subscriptions({ scopes = [], user_id: id }) {
     list.push(['channel.subscribe', '1', channel], ['channel.subscription.gift', '1', channel]);
   }
   if (scopes.includes('bits:read')) list.push(['channel.cheer', '1', channel]);
+  if (scopes.includes('user:read:chat')) {
+    list.push(['channel.chat.message', '1', { ...channel, user_id: id }]);
+  }
   return list;
 }
 

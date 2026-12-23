@@ -1,6 +1,6 @@
 # Slaybot
 
-A quiet alert ticker for coding streams. Each alert crosses the screen once, right to left, then disappears. No sounds, looping messages or pop-ups. The wide strip sits below the editor. On vertical streams, the alert temporarily replaces the bdougie.live wordmark between camera and desktop.
+A quiet alert ticker for coding streams. Each alert crosses the screen once, right to left, then disappears. Beybot commands have optional sound. Normal alerts stay silent. The wide strip sits below the editor. On vertical streams, the alert temporarily replaces the bdougie.live wordmark between camera and desktop.
 
 ![A sample GitHub star scrolls across the bottom of the main OBS canvas and the middle of the vertical preview, then the bdougie.live wordmark returns.](docs/slaybot-obs.gif)
 
@@ -18,7 +18,7 @@ Use the URLs below with **Local file** unchecked. Set the browser source dimensi
 
 | Layout | URL | Width × height | Top-left on canvas |
 | --- | --- | --- | --- |
-| Wide, 1920 × 1080 | `http://127.0.0.1:4488/overlay.html?layout=wide` | 1440 × 64 | 48, 988 |
+| Wide, 1920 × 1080 | `http://127.0.0.1:4488/overlay.html?layout=wide&sound=1` | 1440 × 64 | 48, 988 |
 | Vertical Focus or Blur, 1080 × 1920 | `http://127.0.0.1:4488/overlay.html?layout=phone` | 1080 × 108 | 0, 706 |
 | Vertical Full Display, 1080 × 1920 | Same phone source | 1080 × 108 | 0, 942 |
 
@@ -32,6 +32,19 @@ These positions fit the bdougie.live frames. The wide strip ends before the bott
 
 With the sources visible, run `npm run demo` in another terminal to send one sample star to **all connected OBS sources**. This will appear on air if you are live. For an isolated placement test, append `&demo=1` to a source URL. That page plays one sample on load and ignores live events until you remove the parameter.
 
+## Beybot sounds
+
+Use **Control audio via OBS** on the shared wide browser source. Enable its stream track and use **Monitor and Output** with headphones to hear it locally. The phone overlay stays silent even if sound is requested. Use the same audio track for both outputs. The default overlay is silent unless you add `&sound=1` to the wide URL.
+
+| Command | Clip | Who can trigger it |
+| --- | --- | --- |
+| `!yo` | Horn | Everyone |
+| `!welcome @login` | Magic chime | Everyone |
+| `!flex @login` | Flex | Everyone |
+| `!pizza @login` | Magic chime | Broadcaster |
+
+Targets are optional. Only a login can follow a command. The horn always credits the sender. Audio starts when the ticker starts, at 35% volume. Select a command in the preview to audition it locally. Chrome audio can reach the stream, so test offline. The original files come from [Beybot](https://github.com/bdougie/beybot).
+
 ## Twitch
 
 Set `TWITCH_ACCESS_TOKEN` to a [Twitch user access token](https://dev.twitch.tv/docs/authentication/getting-tokens/) for the broadcaster and restart the server. Keep the token on the server. Never put it in a browser source URL, a commit or a scene export. If you store it in a local, ignored `.env` file, launch with `node --env-file=.env server.js`.
@@ -43,6 +56,7 @@ Slaybot gets the channel and client ID from token validation. It subscribes to i
 | `moderator:read:followers` | Follows |
 | `channel:read:subscriptions` | Subscriptions and gift bundles |
 | `bits:read` | Cheers |
+| `user:read:chat` | Beybot commands |
 
 Only one event appears per gift bundle. Anonymous senders stay anonymous. Tokens are checked hourly. Replace an expired token and restart. No credentials are needed for the preview or local event API.
 
@@ -56,7 +70,7 @@ curl -i http://127.0.0.1:4488/alerts \
   -d '{"type":"merge","user":"octocat","repo":"bdougie/slaybot","number":42}'
 ```
 
-Every event takes a `user` login without the @. Supported types are `follow`, `sub`, `gift`, `raid`, `cheer`, `star` and `merge`. Include a positive integer `count` for gifts, raids and cheers. Stars and merges take `repo` in owner/name form. Merges also take a positive integer `number`.
+Every event takes a `user` login without the @. Supported types are `follow`, `sub`, `gift`, `raid`, `cheer`, `star`, `merge`, `yo`, `welcome`, `flex` and `pizza`. Include a positive integer `count` for gifts, raids and cheers. Stars and merges take `repo` in owner/name form. Merges also take a positive integer `number`.
 
 The endpoint accepts structured events from local programs. It does not receive GitHub webhooks directly or verify external signatures. Keep it on loopback. Any local process can send an alert. Only forward events intended for public display.
 

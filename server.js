@@ -17,6 +17,14 @@ const files = new Map(['index.html', 'overlay.html', 'ticker.css', 'ticker.js', 
   return ['/' + name, { type, content: readFileSync(new URL('public/' + name, import.meta.url)) }];
 }));
 
+for (const name of ['horn.wav', 'Magic_Chime.mp3', 'flex.mp3']) {
+  const path = '/sounds/' + name;
+  files.set(path, {
+    type: name.endsWith('.wav') ? 'audio/wav' : 'audio/mpeg',
+    content: readFileSync(new URL('public' + path, import.meta.url))
+  });
+}
+
 export function createSlaybot(port = 4488) {
   const clients = new Set();
   function publish(input) {
@@ -60,7 +68,7 @@ export function createSlaybot(port = 4488) {
     }
     const file = files.get(path === '/' ? '/index.html' : path);
     if (!file) return end(404);
-    res.writeHead(200, { 'Content-Type': file.type + '; charset=utf-8' });
+    res.writeHead(200, { 'Content-Type': file.type.startsWith('audio/') ? file.type : file.type + '; charset=utf-8' });
     res.end(file.content);
   }
   return { handler, publish };

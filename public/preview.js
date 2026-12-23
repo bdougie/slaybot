@@ -1,4 +1,8 @@
 const samples = {
+  yo: { user: '@octocat', action: 'is hype!' },
+  welcome: { user: '@octocat', action: 'joined the party!' },
+  flex: { user: '@octocat', action: 'is flexing!' },
+  pizza: { user: '@octocat', action: 'called for pizza!' },
   star: { user: '@octocat', action: 'starred', subject: 'bdougie/slaybot' },
   merge: { user: '@octocat', action: 'shipped', subject: 'bdougie/slaybot#42' },
   follow: { user: '@patchwork', action: 'followed' },
@@ -6,7 +10,7 @@ const samples = {
   raid: { user: '@devclub', action: 'raided with', subject: '46 viewers' }
 };
 const roots = [...document.querySelectorAll('.ticker')];
-const tickers = roots.map(window.createTicker);
+const tickers = roots.map((root, index) => window.createTicker(root, index === 0));
 const button = document.querySelector('#play');
 const select = document.querySelector('#sample');
 function preview() {

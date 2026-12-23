@@ -7,6 +7,10 @@ export function formatAlert(data) {
   const amount = Number.isSafeInteger(count) && count > 0 && count <= 1e9;
   const alert = (action, subject = '') => ({ kind: type, user: name, action, subject });
   switch (type) {
+    case 'yo': return alert('is hype!');
+    case 'welcome': return alert('joined the party!');
+    case 'flex': return alert('is flexing!');
+    case 'pizza': return alert('called for pizza!');
     case 'follow': return alert('followed');
     case 'sub': return alert('subscribed');
     case 'raid': return amount ? alert('raided with', count + (count === 1 ? ' viewer' : ' viewers')) : null;
@@ -25,6 +29,15 @@ export function formatAlert(data) {
 export function fromTwitch({ subscription, event }) {
   const user = event.is_anonymous ? 'Anonymous' : event.user_login;
   switch (subscription.type) {
+    case 'channel.chat.message': {
+      const match = /^!(yo|welcome|flex|pizza)(?:\s+@?([a-z0-9_]{1,25}))?\s*$/i.exec(event.message?.text);
+      if (!match) return null;
+      const type = match[1].toLowerCase();
+      const broadcaster = event.broadcaster_user_id;
+      if (type === 'pizza' && (!broadcaster || event.chatter_user_id !== broadcaster)) return null;
+      const target = type === 'yo' ? null : match[2];
+      return { type, user: target || event.chatter_user_login };
+    }
     case 'channel.follow': return { type: 'follow', user };
     case 'channel.subscribe': return event.is_gift ? null : { type: 'sub', user };
     case 'channel.subscription.gift': return { type: 'gift', user, count: event.total };

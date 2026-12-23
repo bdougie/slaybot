@@ -13,7 +13,20 @@
     return el;
   }
 
-  function createTicker(root) {
+  const clips = new Map([
+    ['yo', 'horn.wav'], ['welcome', 'Magic_Chime.mp3'],
+    ['pizza', 'Magic_Chime.mp3'], ['flex', 'flex.mp3']
+  ]);
+
+  function createTicker(root, sound = false) {
+    let playing;
+    function play(kind) {
+      if (!sound || !clips.has(kind)) return;
+      playing?.pause();
+      playing = new Audio('sounds/' + clips.get(kind));
+      playing.volume = 0.35;
+      playing.play().catch(error => console.warn('Slaybot audio unavailable', error));
+    }
     const strip = element('div', '');
     strip.className = 'strip';
     const lane = element('div', '');
@@ -45,6 +58,7 @@
         const pixelsPerSecond = root.clientWidth * (root.classList.contains('phone') ? .134 : .104);
         if (!from || !pixelsPerSecond) continue;
         root.classList.add('active');
+        play(kind);
         const travel = line.animate([
           { transform: 'translateX(' + from + 'px)' },
           { transform: 'translateX(' + to + 'px)' }
@@ -70,7 +84,8 @@
     const params = new URLSearchParams(location.search);
     root.classList.toggle('phone', params.get('layout') === 'phone' ||
       (!params.has('layout') && innerWidth / innerHeight < 16));
-    const show = createTicker(root);
+    // Only the shared wide OBS source owns the audio for both canvases.
+    const show = createTicker(root, params.get('layout') === 'wide' && params.get('sound') === '1');
     if (params.get('demo') === '1') {
       show({ kind: 'star', user: '@octocat', action: 'starred', subject: 'bdougie/slaybot' });
     } else if (location.protocol !== 'file:') {
