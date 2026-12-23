@@ -16,6 +16,8 @@ body.overlay {
   align-items: center;
 }
 .ticker {
+  position: relative;
+  z-index: 1;
   container-type: inline-size;
   width: 100%;
   opacity: 0;
@@ -34,7 +36,6 @@ body.overlay {
   padding-inline: 3cqw;
   gap: 2cqw;
 }
-.ticker .identity { display: none }
 .ticker .lane {
   flex: 1;
   min-width: 0;
@@ -65,24 +66,17 @@ body.overlay {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* Cover the frame's idle wordmark before the first glyph enters the divider. */
+.ticker.phone.active { transition: none }
 .ticker.phone .strip {
   background: var(--paper);
   color: var(--ink);
   height: 10cqw;
-  font-size: 3.4cqw;
+  font-size: 3.75cqw;
   padding-inline: 2.8cqw;
   gap: 1.9cqw;
 }
-.ticker.phone .identity {
-  display: block;
-  font-size: 3.85cqw;
-  font-weight: 900;
-  letter-spacing: -.064em;
-  padding-right: 2.7cqw;
-  border-right: .23cqw solid #c2bbce;
-  line-height: 1.16;
-}
-.ticker.phone .identity span, .ticker.phone .line b { color: var(--violet) }
+.ticker.phone .line b { color: var(--violet) }
 .ticker.phone .line svg { stroke: var(--ink); fill: var(--lilac) }
 
 /* Preview page. The two strips use the very same renderer as OBS. */
@@ -127,6 +121,7 @@ body.preview {
   border-block: 8px solid var(--lilac);
   outline: 2px solid var(--ink);
 }
+.preview .portrait:has(.ticker.active) .brand { visibility: hidden }
 .preview .brand {
   display: flex;
   align-items: center;

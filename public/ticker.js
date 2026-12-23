@@ -16,15 +16,12 @@
   function createTicker(root) {
     const strip = element('div', '');
     strip.className = 'strip';
-    const identity = element('span', 'bdougie');
-    identity.className = 'identity';
-    identity.append(element('span', '.live'));
     const lane = element('div', '');
     lane.className = 'lane';
     const line = element('div', '');
     line.className = 'line';
     lane.append(line);
-    strip.append(identity, lane);
+    strip.append(lane);
     root.append(strip);
 
     const queue = [];

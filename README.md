@@ -1,6 +1,6 @@
 # Slaybot
 
-A quiet alert ticker for coding streams. Each alert crosses the screen once, right to left, then disappears. No sounds, looping messages or pop-ups. The wide strip sits below the editor. The vertical strip shares the space between camera and desktop with the bdougie.live wordmark.
+A quiet alert ticker for coding streams. Each alert crosses the screen once, right to left, then disappears. No sounds, looping messages or pop-ups. The wide strip sits below the editor. On vertical streams, the alert temporarily replaces the bdougie.live wordmark between camera and desktop.
 
 This is a fresh take on [Slaybot](https://github.com/open-sauced/slaybot) and [Beybot](https://github.com/bdougie/beybot).
 
@@ -20,7 +20,7 @@ Use the URLs below with **Local file** unchecked. Set the browser source dimensi
 | Vertical Focus or Blur, 1080 × 1920 | `http://127.0.0.1:4488/overlay.html?layout=phone` | 1080 × 108 | 0, 706 |
 | Vertical Full Display, 1080 × 1920 | Same phone source | 1080 × 108 | 0, 942 |
 
-These positions fit the bdougie.live frames. The wide strip ends before the bottom-right camera. The phone strip covers the original divider during alerts and restores it afterward. Leave it out of camera-only scenes if you want an uninterrupted shot. Edit the wordmark in [public/ticker.js](public/ticker.js) and colors in [public/ticker.css](public/ticker.css) for other channels.
+These positions fit the bdougie.live frames. The wide strip ends before the bottom-right camera. The phone strip covers the original divider during alerts and restores it afterward. Leave it out of camera-only scenes if you want an uninterrupted shot. Set the divider background in [public/ticker.css](public/ticker.css) to match your frame. The idle wordmark belongs to the scene. The ticker adds no second logo.
 
 With the sources visible, run `npm run demo` in another terminal to send one sample star to **all connected OBS sources**. This will appear on air if you are live. For an isolated placement test, append `&demo=1` to a source URL. That page plays one sample on load and ignores live events until you remove the parameter.
 
